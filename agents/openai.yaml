@@ -1,0 +1,4 @@
+interface:
+  display_name: "Minimal Diff Coding"
+  short_description: "Smallest working change, clean comments, verified result"
+  default_prompt: "Use minimal-diff-coding to make the smallest verified change."
