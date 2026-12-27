@@ -1,0 +1,36 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Validate SKILL.md frontmatter and agents/openai.yaml
+        run: |
+          python - <<'PY'
+          import pathlib, re, yaml
+
+          root = pathlib.Path(".")
+          text = (root / "SKILL.md").read_text(encoding="utf-8")
+          m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+          assert m, "SKILL.md: missing YAML frontmatter"
+          fm = yaml.safe_load(m.group(1))
+          assert fm.get("name") == "minimal-diff-coding", "name must match folder name"
+          desc = str(fm.get("description") or "").strip()
+          assert desc, "description is empty"
+          assert len(desc) <= 1024, f"description too long: {len(desc)}"
+          ui = yaml.safe_load((root / "agents" / "openai.yaml").read_text(encoding="utf-8"))
+          assert ui["interface"]["display_name"], "agents/openai.yaml missing display_name"
+          print(f"ok: {fm['name']} | description {len(desc)} chars")
+          PY
